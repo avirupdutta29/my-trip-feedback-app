@@ -1,0 +1,278 @@
+<div class="feedback-card">
+
+    <div class="card-header">
+
+        <div>
+
+            <h2>Trip Feedback</h2>
+
+            <p>Please give your Trip Feedback & Share your experience with the driver</p>
+
+
+        </div>
+
+        <div class="header-icon">
+
+            <span>★</span>
+
+        </div>
+
+
+    </div>
+
+    <form #feedbackForm="ngForm" (ngSubmit)="submitFeedback()" novalidate>
+
+        <div class="form-group">
+
+            <label for="trip">
+
+                 Select Completed Trip
+
+                <span class="required">*</span>
+
+            </label>
+
+            <select name="trip" id="trip"
+            class="form-control"
+            [(ngModel)]="selectedTripId"
+            required>
+
+                <option value="" disabled>
+
+                        Choose a trip
+
+                </option>
+
+                <option
+                        *ngFor="let trip of trips"
+                        [value]="trip.tripId"
+                        [disabled]="isTripRated(trip.tripId)"
+                >
+
+                            {{ trip.tripId }} -
+                            {{ trip.driverName }}
+
+                            {{ isTripRated(trip.tripId)
+                                ? '(Already Rated)'
+                            : '' }}
+
+                </option>
+
+
+            </select>
+
+            <small
+                class="error-text"
+                *ngIf="!selectedTripId && feedbackForm.submitted"
+            >
+
+                    Please select a trip.
+
+            </small>
+
+        </div>
+
+        <div class="form-group">
+
+      <label>
+
+        Overall Driver Rating
+
+        <span class="required">*</span>
+
+      </label>
+
+      <div
+        class="star-rating"
+        role="radiogroup"
+        aria-label="Driver rating from 1 to 5 stars"
+      >
+
+        <button
+          type="button"
+          *ngFor="let star of stars"
+
+          class="star-button"
+
+          [class.active]="star <= (hoverRating || selectedRating)"
+
+          [attr.aria-label]="'Rate ' + star + ' out of 5 stars'"
+
+          role="radio"
+
+          [attr.aria-checked]="selectedRating === star"
+
+          [attr.tabindex]="
+            selectedRating === star ||
+            (selectedRating === 0 && star === 1)
+              ? 0
+              : -1
+          "
+
+          (mouseenter)="onStarHover(star)"
+
+          (mouseleave)="onStarLeave()"
+
+          (focus)="onStarHover(star)"
+
+          (blur)="onStarLeave()"
+
+          (click)="selectRating(star)"
+
+          (keydown)="handleStarKeydown($event, star)"
+        >
+
+          ★
+
+        </button>
+
+      </div>
+
+      <small
+        class="rating-description"
+        *ngIf="selectedRating > 0"
+      >
+
+        You selected {{ selectedRating }} out of 5 stars.
+
+      </small>
+
+      <small
+        class="error-text"
+        *ngIf="selectedRating === 0 && feedbackForm.submitted"
+      >
+
+        Please select a rating.
+
+      </small>
+
+    </div>
+
+
+    <div class="form-group">
+
+      <label>
+
+        Was the driver on time?
+
+      </label>
+
+      <div class="toggle-group">
+
+        <button
+          type="button"
+
+          class="toggle-button"
+
+          [class.selected-yes]="onTime === true"
+
+          (click)="onTime = true"
+        >
+
+          Yes
+
+        </button>
+
+
+        <button
+          type="button"
+
+          class="toggle-button"
+
+          [class.selected-no]="onTime === false"
+
+          (click)="onTime = false"
+        >
+
+          No
+
+        </button>
+
+      </div>
+
+    </div>
+
+
+    <div class="form-group">
+
+      <label for="comment">
+
+        Additional Comments
+
+        <span class="optional-text">(Optional)</span>
+
+      </label>
+
+      <textarea
+        id="comment"
+        name="comment"
+
+        class="form-control comment-box"
+
+        [(ngModel)]="comment"
+
+        maxlength="200"
+
+        rows="4"
+
+        placeholder="Share your experience with the driver..."
+        ></textarea>
+
+
+      <div
+        class="character-counter"
+
+        [class.limit-reached]="characterCount >= 200"
+      >
+
+        {{ characterCount }} / 200 characters
+
+      </div>
+
+    </div>
+
+
+    <div
+      class="alert-message error-alert"
+      *ngIf="errorMessage"
+      role="alert"
+    >
+
+      {{ errorMessage }}
+
+    </div>
+
+    <div
+      class="alert-message success-alert"
+      *ngIf="successMessage"
+      role="status"
+    >
+
+      {{ successMessage }}
+
+    </div>
+
+
+    <button
+      type="submit"
+
+      class="submit-button"
+
+      [disabled]="!isFormValid"
+    >
+
+      Submit Feedback
+
+    </button>
+
+
+    <p class="form-note">
+
+      Fields marked with * are mandatory.
+
+    </p>
+
+    </form>
+
+
+</div>

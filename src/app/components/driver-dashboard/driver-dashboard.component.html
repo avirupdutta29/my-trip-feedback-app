@@ -1,0 +1,336 @@
+
+<div class="dashboard-card">
+
+
+  <div class="dashboard-header">
+
+    <div>
+
+      <h2>Driver Performance</h2>
+
+      <p>
+        Transport Manager Dashboard
+      </p>
+
+    </div>
+
+    <div class="dashboard-icon">
+      <span>↗</span>
+    </div>
+
+  </div>
+
+
+
+  <div class="summary-grid">
+
+    <div class="summary-box">
+
+      <span class="summary-label">
+        Total Drivers
+      </span>
+
+      <strong>
+        {{ drivers.length }}
+      </strong>
+
+    </div>
+
+
+    <div class="summary-box">
+
+      <span class="summary-label">
+        Total Trips
+      </span>
+
+      <strong>
+        {{
+          drivers.length > 0
+            ? drivers[0].tripCount +
+              (drivers[1].tripCount || 0)
+            : 0
+        }}
+      </strong>
+
+    </div>
+
+
+    <div class="summary-box">
+
+      <span class="summary-label">
+        Total Ratings
+      </span>
+
+      <strong>{{ totalRatingCount }}</strong>
+
+    </div>
+
+  </div>
+
+
+
+
+  <div class="filter-section">
+
+    <div>
+
+      <h3>Driver Statistics</h3>
+
+      <p>Live performance overview</p>
+
+    </div>
+
+
+    <select
+      class="filter-select"
+      [(ngModel)]="selectedFilter"
+      aria-label="Filter drivers"
+    >
+
+      <option value="all">
+        All Drivers
+      </option>
+
+      <option value="below">
+        Below 3.5 Only
+      </option>
+
+    </select>
+
+  </div>
+
+
+
+
+  <div class="table-container">
+
+    <table class="driver-table">
+
+      <thead>
+
+        <tr>
+
+          <th>Driver</th>
+
+          <th>Trips</th>
+
+          <th>Ratings</th>
+
+          <th>Average Rating</th>
+
+          <th>Status</th>
+
+        </tr>
+
+      </thead>
+
+
+      <tbody>
+
+        <ng-container
+          *ngFor="let driver of filteredDrivers"
+        >
+
+          <tr
+            class="driver-row"
+            (click)="toggleDriverDetails(driver.driverId)"
+            tabindex="0"
+            (keydown.enter)="toggleDriverDetails(driver.driverId)"
+            (keydown.space)="toggleDriverDetails(driver.driverId); $event.preventDefault()"
+            [attr.aria-expanded]="expandedDriverId === driver.driverId"
+          >
+
+            <td>
+
+              <div class="driver-name">
+
+                <strong>
+                  {{ driver.driverName }}
+                </strong>
+
+                <small>
+                  {{ driver.driverId }}
+                </small>
+
+              </div>
+
+            </td>
+
+
+            <td>
+              {{ driver.tripCount }}
+            </td>
+
+
+            <td>
+              {{ driver.ratingCount }}
+            </td>
+
+
+            <td>
+
+              <span
+                class="average-rating"
+                [class.low-average]="isLowRated(driver)"
+              >
+
+                <ng-container
+                  *ngIf="driver.averageRating !== null"
+                >
+
+                  ★
+
+                </ng-container>
+
+                {{ formatRating(driver.averageRating) }}
+
+              </span>
+
+            </td>
+
+
+            <td>
+
+              <span
+                *ngIf="isLowRated(driver)"
+                class="status-badge low-badge"
+              >
+
+                Low Rating
+
+              </span>
+
+
+              <span
+                *ngIf="
+                  driver.averageRating !== null &&
+                  !isLowRated(driver)
+                "
+                class="status-badge good-badge"
+              >
+
+                Good
+
+              </span>
+
+
+              <span
+                *ngIf="driver.averageRating === null"
+                class="status-badge no-data-badge"
+              >
+
+                No Data
+
+              </span>
+
+            </td>
+
+          </tr>
+
+
+          <tr
+            class="details-row"
+            *ngIf="expandedDriverId === driver.driverId"
+          >
+
+            <td colspan="5">
+
+              <div class="details-container">
+
+                <h4>
+                  Individual Feedback – {{ driver.driverName }}
+                </h4>
+
+
+                <div
+                  *ngIf="driver.feedback.length === 0"
+                  class="no-feedback"
+                >
+
+                  No feedback submissions available yet.
+
+                </div>
+
+
+                <div
+                  *ngFor="let feedback of driver.feedback"
+                  class="feedback-detail"
+                >
+
+                  <div class="detail-top">
+
+                    <strong>
+                      {{ feedback.tripId }}
+                    </strong>
+
+                    <span class="detail-rating">
+
+                      ★ {{ feedback.rating }}/5
+
+                    </span>
+
+                  </div>
+
+
+                  <p>
+
+                    On Time:
+
+                    <span
+                      [class.on-time]="feedback.onTime"
+                      [class.not-on-time]="!feedback.onTime"
+                    >
+
+                      {{ feedback.onTime ? 'Yes' : 'No' }}
+
+                    </span>
+
+                  </p>
+
+
+                  <p class="feedback-comment">
+
+                    {{ feedback.comment || 'No comment provided.' }}
+
+                  </p>
+
+                </div>
+
+              </div>
+
+            </td>
+
+          </tr>
+
+        </ng-container>
+
+
+
+        <tr *ngIf="filteredDrivers.length === 0">
+
+          <td colspan="5" class="empty-state">
+
+            No drivers match the selected filter.
+
+          </td>
+
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+
+  
+
+  <div class="dashboard-footer">
+
+    <span class="live-indicator"></span>
+
+    Statistics update automatically after every submission.
+
+  </div>
+
+</div>
